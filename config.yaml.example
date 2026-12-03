@@ -1,0 +1,121 @@
+# Sentinel HW - konfigurace
+# Nastav enabled: true/false pro každý komponent.
+# Uprav piny pokud se liší od výchozího zapojení.
+
+# ================================================================
+# Identita zařízení
+# ================================================================
+device:
+  name: "Sentinel HW #1"
+
+# ================================================================
+# Web UI (port 5055)
+# ================================================================
+web_ui:
+  enabled: true
+  port: 5055
+  username: admin
+  password: CHANGE_ME
+
+# ================================================================
+# Napojení na Sentinel chat_service
+# ================================================================
+sentinel_api:
+  enabled: true
+  url: "http://localhost:5000"      # URL chat_service (nebo vzdálená IP)
+  api_key: "CHANGE_ME"
+  interval: 30                      # sekund mezi pollingy
+  timeout: 10                       # timeout HTTP požadavku
+
+# ================================================================
+# Hardware
+# ================================================================
+hardware:
+
+  display:
+    enabled: true
+    width: 320
+    height: 240
+    rotation: 0           # 0 / 90 / 180 / 270
+    eye_type: oval        # oval nebo round
+    sck_pin: 11           # GPIO11 / Pin 23  (SCL na displeji)
+    mosi_pin: 10          # GPIO10 / Pin 19  (SDA na displeji)
+    cs_pin: 8             # GPIO8  / Pin 24
+    reset_pin: 25         # GPIO25 / Pin 22
+    dc_pin: 24            # GPIO24 / Pin 18
+    backlight_pin: 22     # GPIO22 / Pin 15
+
+  leds:
+    enabled: true
+    pin: 18               # GPIO18 / Pin 12  – bez TTS
+    # pin: 12             # GPIO12 / Pin 32  – s TTS (odkomentuj, výše zakomentuj)
+    count: 8
+    brightness: 0.3       # výchozí jas 0.0–1.0 (jen když auto_brightness: false)
+    # Konfigurace každé LED samostatně.
+    # react_to: které stavy/kategorie tuto LED aktivují.
+    # link_to: číslo jiné LED (0-7) jejíž chování kopírovat, nebo null.
+    individual:
+      0: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot], link_to: null}
+      1: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot], link_to: null}
+      2: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot], link_to: null}
+      3: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot], link_to: null}
+      4: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot], link_to: null}
+      5: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot], link_to: null}
+      6: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot], link_to: null}
+      7: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot], link_to: null}
+
+  buzzer:
+    enabled: true
+    pin: 13               # GPIO13 / Pin 33
+
+  motor:
+    enabled: true
+    pin: 26               # GPIO26 / Pin 37
+
+  touch:
+    enabled: true
+    pin: 16               # GPIO16 / Pin 36
+
+  radar:
+    enabled: true
+    pin: 27               # GPIO27 / Pin 13
+    presence_timeout: 60  # sekund bez detekce → IDLE režim
+
+  light_sensor:
+    enabled: true
+    i2c_bus: 1            # I2C sběrnice (/dev/i2c-1)
+
+  tts:
+    enabled: false        # vyžaduje MAX98357A modul + reproduktor
+    engine: espeak        # espeak  nebo  piper
+    espeak_voice: cs      # cs = čeština, en = angličtina
+    rate: 140             # slova za minutu
+    piper_model: /usr/share/piper/cs_CZ-jirka-medium.onnx
+
+# ================================================================
+# Záložní monitoring (pokud sentinel_api.enabled: false)
+# ================================================================
+monitoring:
+  interval: 30            # sekund mezi kontrolami
+
+  targets: []
+  # Příklad:
+  # targets:
+  #   - name: "Server 1"
+  #     type: ping
+  #     host: "192.168.1.10"
+  #     timeout: 2
+  #
+  #   - name: "Web API"
+  #     type: http
+  #     url: "http://192.168.1.20/health"
+  #     timeout: 5
+
+# ================================================================
+# Chování
+# ================================================================
+behavior:
+  idle_dim: true           # ztlum displej/LED při absenci osoby (vyžaduje radar)
+  auto_brightness: true    # přizpůsob jas okolnímu světlu (vyžaduje light_sensor)
+  alert_on_critical: true  # buzzer + vibrace při CRITICAL stavu (legacy monitoring)
+  announce_status: false   # TTS oznámení při novém incidentu nebo změně stavu

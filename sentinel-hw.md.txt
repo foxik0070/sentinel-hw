@@ -1,0 +1,75 @@
+
+Sentinel – HW
+ 
+Tento dokument obsahuje kompletni hardwarovy a softwarovy navrh fyzickeho monitorovaciho robota Sentinel. Robot slouzi jako fyzicka zpetna vazba pro stav serveroveho clusteru.
+
+Soupisky hardware
+•	Mikropocitac: 
+o	Raspberry Pi Zero 2 W
+o	MicroSD karta
+o	5V/2.5A zdroj
+•	Displej: 
+o	Barevny IPS displej 2.0" 320x240 px, radic ST7789, rozhrani SPI (verze s vyvedenym CS pinem)
+•	Svetlo:  
+o	Inteligentni RGB LED krouzek (8x WS2812B NeoPixel)
+•	Zvuk: 
+o	Modul pasivniho bzucaku (KY-006)
+•	Haptika: 
+o	Modul s vibracnim motorkem
+•	Vstupy:
+o	Kapacitni dotykovy senzor (TTP223)
+o	Mikrovlnny radar pohybu (RCWL-0516)
+o	Senzor intenzity osvetleni I2C (BH1750)
+Zapojeni pinu (Pinout)
+Vsechny komponenty jsou pripojeny primo na GPIO piny Raspberry Pi Zero 2 W.
+Napajeni
+•	5V (Pin 2 / 4)
+o	LED krouzek (WS2812B)
+o	Radar (RCWL-0516)
+•	3.3V (Pin 1 / 17)
+o	Displej (VCC)
+o	Dotykovy senzor (TTP223)
+o	Svetelny senzor (BH1750)
+o	Bzucak
+o	Motorek
+•	GND (Piny 6, 9, 14, 20...)
+o	Spolecna zem pro vsechny moduly
+Datove a ridici piny
+•	Displej (SPI):
+o	SCL -> GPIO 11 (Pin 23)
+o	SDA -> GPIO 10 (Pin 19)
+o	CS  -> GPIO 8 (Pin 24)
+o	RES -> GPIO 25 (Pin 22)
+o	DC  -> GPIO 24 (Pin 18)
+o	BLK -> GPIO 22 (Pin 15)
+•	Senzor svetla (I2C):
+o	SDA -> GPIO 2 (Pin 3)
+o	SCL -> GPIO 3 (Pin 5)
+•	Akcni cleny (Vystupy):
+o	LED Krouzek (DIN) -> GPIO 18 / PWM0 (Pin 12)
+o	Bzucak (SIG) -> GPIO 13 / PWM1 (Pin 33)
+•	Motorek (SIG) -> GPIO 26 (Pin 37)
+o	Senzory (Vstupy):
+o	Dotyk TTP223 (SIG) -> GPIO 16 (Pin 36)
+o	Radar RCWL (OUT) -> GPIO 27 (Pin 13)
+
+Navrh 3D modelu (Krabicka)
+Konstrukce je navrzena jako vertikalni strazni vez s temito klicovymi prvky:
+•	Orientace displeje
+Na sirku (Landscape, 320x240), coz umoznuje vykresleni sirokych oci.
+•	Temeno (Horni stena)
+ Zevnitr je prilepen senzor TTP223. Horni stena nesmi byt tlustsi nez 3 mm, aby kapacitni senzor fungoval pres plast (reakce na pohlazeni/poklepani).
+•	Predni panel:
+o	   Horni cast
+Vyrez pro 2.0" displej.
+o	   Stredni cast
+Mala 3mm dirka pro senzor osvetleni BH1750.
+o	   Spodni cast
+Horizontalni sterbina vytistena z 0.4mm vrstvy bileho/pruhledneho filamentu. Slouzi jako difuzer pro LED krouzek schovany za ni.
+•	Vnitrni proctor
+Radar RCWL-0516 muze byt umisten kdekoliv uvnitr, jeho vlny projdou beznym PETG filamentem.
+•	Chlazeni
+Zadni stena musi obsahovat zebrovani pro odvod tepla z RPi.
+ 
+   
+
