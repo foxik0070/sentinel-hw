@@ -1,0 +1,16 @@
+# Git ignore for sentinel-hw
+
+# Internal dev files
+CLAUDE.md
+todo.md
+resume.sh
+chyby.md
+.claude/
+
+# Local config (contains secrets)
+config.yaml
+config.yaml.local
+
+__pycache__/
+*.pyc
+*.pyo

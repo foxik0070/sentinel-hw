@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentinel HW</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <span class="logo">⚡</span>
+    <span id="device-name">Sentinel HW</span>
+  </div>
+  <div class="hdr-right">
+    <span id="status-badge" class="badge-status">● –</span>
+    <a href="/logout" class="btn-sm">Odhlásit</a>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button class="tab active" data-tab="overview">Přehled</button>
+  <button class="tab" data-tab="leds">LEDs</button>
+  <button class="tab" data-tab="sensors">Senzory</button>
+  <button class="tab" data-tab="eyes">Oči</button>
+  <button class="tab" data-tab="behavior">Chování</button>
+  <button class="tab" data-tab="connection">Připojení</button>
+  <button class="tab" data-tab="logs">Logy</button>
+  <button class="tab" data-tab="tests">Testy</button>
+</nav>
+
+<main>
+
+<!-- ═══════════════════ OVERVIEW ═══════════════════ -->
+<section id="tab-overview" class="tab-content active">
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Stav aplikace</div>
+      <table class="info-table">
+        <tr><td>Stav</td><td><span id="ov-status">–</span></td></tr>
+        <tr><td>Sentinel API</td><td><span id="ov-connected">–</span></td></tr>
+        <tr><td>Aktivní incidenty</td><td><span id="ov-issues">–</span></td></tr>
+        <tr><td>Notifikace</td><td><span id="ov-notify">–</span></td></tr>
+        <tr><td>Režim displeje</td><td><span id="ov-mode">–</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Senzory</div>
+      <table class="info-table">
+        <tr><td>Světlo</td><td><span id="ov-lux">–</span></td></tr>
+        <tr><td>Přítomnost</td><td><span id="ov-presence">–</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-title">Poslední incidenty</div>
+    <div id="ov-incidents-list" style="font-size:.9rem;color:#aaa">Načítám…</div>
+  </div>
+</section>
+
+<!-- ═══════════════════ LEDs ═══════════════════ -->
+<section id="tab-leds" class="tab-content">
+  <div class="row-between" style="margin-bottom:12px">
+    <div class="card-title" style="margin:0">Konfigurace LED kruhu (8 LED)</div>
+    <button class="btn-primary" onclick="saveLeds()">Uložit LEDs</button>
+  </div>
+  <div id="led-grid" class="led-grid"></div>
+</section>
+
+<!-- ═══════════════════ SENSORS ═══════════════════ -->
+<section id="tab-sensors" class="tab-content">
+  <div id="pin-validation" class="pin-warn" style="display:none"></div>
+  <div class="row-between" style="margin-bottom:12px">
+    <div class="card-title" style="margin:0">Konfigurace komponentů a pinů</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-sm" onclick="validatePins()">Validovat piny</button>
+      <button class="btn-primary" onclick="saveSensors()">Uložit senzory</button>
+    </div>
+  </div>
+  <div class="card">
+    <table class="sens-table">
+      <thead><tr>
+        <th>Komponent</th><th>Aktivní</th><th>Pin / Bus</th><th>Parametry</th><th>Test / Live</th>
+      </tr></thead>
+      <tbody id="sensors-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════ EYES ═══════════════════ -->
+<section id="tab-eyes" class="tab-content">
+  <div class="row-between" style="margin-bottom:12px">
+    <div class="card-title" style="margin:0">Konfigurace očí</div>
+    <button class="btn-primary" onclick="saveEyes()">Uložit oči</button>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Typ a parametry</div>
+      <div class="form-row">
+        <label>Typ očí</label>
+        <select id="eye-type" class="inp">
+          <option value="oval">Oval (výchozí)</option>
+          <option value="round">Kulatý</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Interval mrknutí (s)</label>
+        <input type="number" id="eye-blink-interval" class="inp" min="1" max="30" step="0.5" value="3.5">
+      </div>
+      <div class="form-row">
+        <label>Velikost zornice (px)</label>
+        <input type="number" id="eye-pupil-size" class="inp" min="8" max="40" value="16">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Výrazy dle kategorie</div>
+      <table class="info-table">
+        <tr><td><span class="badge-cat sec">SEC</span> security</td>
+            <td><select id="expr-security" class="inp-sm"><option value="angry">Hněvivý</option><option value="squint">Přimhouřený</option><option value="normal">Normální</option></select></td></tr>
+        <tr><td><span class="badge-cat root">ROOT</span> root</td>
+            <td><select id="expr-root" class="inp-sm"><option value="angry">Hněvivý</option><option value="squint">Přimhouřený</option><option value="normal">Normální</option></select></td></tr>
+        <tr><td><span class="badge-cat agt">AGT</span> agent</td>
+            <td><select id="expr-agent" class="inp-sm"><option value="squint">Přimhouřený</option><option value="angry">Hněvivý</option><option value="normal">Normální</option></select></td></tr>
+        <tr><td><span class="badge-cat inf">INFRA</span> infra</td>
+            <td><select id="expr-infra" class="inp-sm"><option value="squint">Přimhouřený</option><option value="angry">Hněvivý</option><option value="normal">Normální</option></select></td></tr>
+        <tr><td><span class="badge-cat ok">OK</span> ok</td>
+            <td><select id="expr-ok" class="inp-sm"><option value="normal">Normální</option><option value="squint">Přimhouřený</option><option value="angry">Hněvivý</option></select></td></tr>
+        <tr><td>idle</td>
+            <td><select id="expr-idle" class="inp-sm"><option value="normal">Normální</option><option value="squint">Přimhouřený</option></select></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ BEHAVIOUR ═══════════════════ -->
+<section id="tab-behavior" class="tab-content">
+  <div class="row-between" style="margin-bottom:12px">
+    <div class="card-title" style="margin:0">Chování a DND</div>
+    <button class="btn-primary" onclick="saveBehavior()">Uložit chování</button>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Obecné chování</div>
+      <div class="toggle-row"><label>Automatický jas (světelný senzor)</label>
+        <input type="checkbox" id="beh-auto-brightness" class="toggle"></div>
+      <div class="toggle-row"><label>Ztlumit při absenci osoby (radar)</label>
+        <input type="checkbox" id="beh-idle-dim" class="toggle"></div>
+      <div class="toggle-row"><label>Buzzer + vibrace při CRITICAL</label>
+        <input type="checkbox" id="beh-alert-critical" class="toggle"></div>
+      <div class="toggle-row"><label>TTS oznámení nových incidentů</label>
+        <input type="checkbox" id="beh-announce" class="toggle"></div>
+      <div class="form-row" style="margin-top:12px">
+        <label>Timeout přítomnosti (s)</label>
+        <input type="number" id="beh-presence-timeout" class="inp" min="10" max="3600" value="60">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">DND – Nerušit</div>
+      <div class="toggle-row"><label>Aktivní DND</label>
+        <input type="checkbox" id="dnd-enabled" class="toggle" onchange="toggleDnd()"></div>
+      <div id="dnd-settings" style="display:none;margin-top:12px">
+        <div class="form-row">
+          <label>Od</label>
+          <input type="time" id="dnd-from" class="inp" value="22:00">
+        </div>
+        <div class="form-row">
+          <label>Do</label>
+          <input type="time" id="dnd-to" class="inp" value="07:00">
+        </div>
+        <div style="margin-top:10px">
+          <label style="display:block;margin-bottom:6px;color:#aaa;font-size:.85rem">Dny:</label>
+          <div class="day-row">
+            <label><input type="checkbox" id="dnd-mo" checked> Po</label>
+            <label><input type="checkbox" id="dnd-tu" checked> Út</label>
+            <label><input type="checkbox" id="dnd-we" checked> St</label>
+            <label><input type="checkbox" id="dnd-th" checked> Čt</label>
+            <label><input type="checkbox" id="dnd-fr" checked> Pá</label>
+            <label><input type="checkbox" id="dnd-sa"> So</label>
+            <label><input type="checkbox" id="dnd-su"> Ne</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ CONNECTION ═══════════════════ -->
+<section id="tab-connection" class="tab-content">
+  <div class="row-between" style="margin-bottom:12px">
+    <div class="card-title" style="margin:0">Připojení a identita</div>
+    <button class="btn-primary" onclick="saveConnection()">Uložit připojení</button>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Sentinel API</div>
+      <div class="form-row">
+        <label>URL</label>
+        <input type="text" id="api-url" class="inp" placeholder="http://localhost:5000">
+      </div>
+      <div class="form-row">
+        <label>API klíč</label>
+        <div style="display:flex;gap:8px">
+          <input type="password" id="api-key" class="inp" style="flex:1">
+          <button class="btn-sm" onclick="toggleSecret('api-key')">Zobrazit</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Interval pollingu (s)</label>
+        <input type="number" id="api-interval" class="inp" min="5" max="300" value="30">
+      </div>
+      <div class="form-row">
+        <label>Timeout (s)</label>
+        <input type="number" id="api-timeout" class="inp" min="1" max="60" value="10">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Identita a Web UI</div>
+      <div class="form-row">
+        <label>Jméno zařízení</label>
+        <input type="text" id="device-name-inp" class="inp" placeholder="Sentinel HW #1">
+      </div>
+      <div class="form-row">
+        <label>Web UI uživatel</label>
+        <input type="text" id="wu-user" class="inp">
+      </div>
+      <div class="form-row">
+        <label>Web UI heslo</label>
+        <div style="display:flex;gap:8px">
+          <input type="password" id="wu-pass" class="inp" style="flex:1">
+          <button class="btn-sm" onclick="toggleSecret('wu-pass')">Zobrazit</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Port Web UI</label>
+        <input type="number" id="wu-port" class="inp" min="1024" max="65535" value="5055">
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn-sm" onclick="exportConfig()">⬇ Exportovat config.yaml</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ LOGS ═══════════════════ -->
+<section id="tab-logs" class="tab-content">
+  <div class="row-between" style="margin-bottom:12px">
+    <div class="card-title" style="margin:0">Systémový log</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select id="log-filter" class="inp-sm" onchange="renderLogs()">
+        <option value="">Vše</option>
+        <option value="ERROR">ERROR</option>
+        <option value="WARNING">WARNING</option>
+        <option value="INFO">INFO</option>
+        <option value="DEBUG">DEBUG</option>
+      </select>
+      <button class="btn-sm" onclick="clearLogs()">Vymazat zobrazení</button>
+    </div>
+  </div>
+  <div id="log-viewer" class="log-viewer"></div>
+</section>
+
+<!-- ═══════════════════ TESTS ═══════════════════ -->
+<section id="tab-tests" class="tab-content">
+  <div class="card-title" style="margin-bottom:16px">Testování komponentů</div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Jednotlivé komponenty</div>
+      <div class="test-grid">
+        <div class="test-block">
+          <b>LEDs</b>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+            <button class="btn-test" onclick="testComp('led',{category:'security'})">security</button>
+            <button class="btn-test" onclick="testComp('led',{category:'root'})">root</button>
+            <button class="btn-test" onclick="testComp('led',{category:'agent'})">agent</button>
+            <button class="btn-test" onclick="testComp('led',{category:'infra'})">infra</button>
+            <button class="btn-test" onclick="testComp('led',{category:'ok'})">ok</button>
+          </div>
+        </div>
+        <div class="test-block">
+          <b>Buzzer</b>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+            <button class="btn-test" onclick="testComp('buzzer',{category:'security'})">security</button>
+            <button class="btn-test" onclick="testComp('buzzer',{category:'root'})">root</button>
+            <button class="btn-test" onclick="testComp('buzzer',{category:'ok'})">chime</button>
+          </div>
+        </div>
+        <div class="test-block">
+          <b>Motor / vibrace</b>
+          <button class="btn-test" onclick="testComp('motor',{})">Vibrovat (0.5s)</button>
+        </div>
+        <div class="test-block">
+          <b>Displej</b>
+          <button class="btn-test" onclick="testComp('display',{})">Boot oči</button>
+        </div>
+        <div class="test-block">
+          <b>TTS hlas</b>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <input type="text" id="tts-text" class="inp" value="Sentinel HW test" style="flex:1">
+            <button class="btn-test" onclick="testComp('tts',{text:document.getElementById('tts-text').value})">Přečíst</button>
+          </div>
+        </div>
+        <div class="test-block">
+          <b>Senzory (live čtení)</b>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn-test" onclick="testComp('sensor',{sensor:'light'})">Světlo</button>
+            <button class="btn-test" onclick="testComp('sensor',{sensor:'radar'})">Radar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kompletní self-test</div>
+      <p style="color:#aaa;font-size:.9rem;margin-bottom:14px">Ověří stav všech komponentů, API připojení a kolize pinů.</p>
+      <button class="btn-primary" onclick="runSelfTest()">▶ Spustit self-test</button>
+      <div id="selftest-results" style="margin-top:16px"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-title">Výsledky testů</div>
+    <div id="test-output" class="log-viewer" style="height:160px">Zde se zobrazí výsledky…</div>
+  </div>
+</section>
+
+</main>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[Unit]
+Description=Sentinel HW Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/sentinel-hw
+ExecStart=/home/pi/sentinel-hw/venv/bin/python /home/pi/sentinel-hw/sentinel.py
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

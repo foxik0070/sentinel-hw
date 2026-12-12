@@ -1,0 +1,131 @@
+/* Sentinel HW Web UI */
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080c14;color:#cdd5e0;font-family:system-ui,sans-serif;font-size:14px;min-height:100vh}
+
+/* ─ Header ─ */
+header{display:flex;justify-content:space-between;align-items:center;
+       padding:10px 20px;background:#0d1117;border-bottom:1px solid #1e2433;position:sticky;top:0;z-index:10}
+.hdr-left{display:flex;align-items:center;gap:10px}
+.logo{font-size:1.4rem}
+#device-name{font-weight:600;color:#e2e8f0;font-size:1rem}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.badge-status{font-size:.85rem;padding:3px 10px;border-radius:12px;background:#1a1f2e;border:1px solid #333}
+.badge-status.ok{color:#4ade80;border-color:#166534}
+.badge-status.security,.badge-status.critical{color:#f87171;border-color:#7f1d1d}
+.badge-status.root{color:#fb923c;border-color:#7c2d12}
+.badge-status.agent{color:#fbbf24;border-color:#78350f}
+.badge-status.infra{color:#facc15;border-color:#713f12}
+.badge-status.idle{color:#818cf8;border-color:#312e81}
+
+/* ─ Tabs ─ */
+#tabs{display:flex;gap:2px;padding:0 12px;background:#0d1117;border-bottom:1px solid #1e2433;overflow-x:auto}
+.tab{padding:10px 16px;background:transparent;border:none;color:#7a8494;cursor:pointer;
+     font-size:.88rem;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s}
+.tab:hover{color:#c4cad4}
+.tab.active{color:#a78bfa;border-bottom-color:#7c3aed;font-weight:600}
+
+/* ─ Main content ─ */
+main{padding:16px 20px;max-width:1100px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ─ Cards ─ */
+.card{background:#0d1117;border:1px solid #1e2433;border-radius:8px;padding:16px;margin-bottom:12px}
+.card-title{font-weight:600;color:#a78bfa;margin-bottom:12px;font-size:.92rem;text-transform:uppercase;letter-spacing:.05em}
+
+/* ─ Grids ─ */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.led-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.row-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+
+/* ─ Info table ─ */
+.info-table{width:100%;border-collapse:collapse}
+.info-table td{padding:5px 0;vertical-align:top}
+.info-table td:first-child{color:#7a8494;width:45%;font-size:.88rem}
+.info-table td:last-child{color:#e2e8f0}
+
+/* ─ Sensors table ─ */
+.sens-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.sens-table th{padding:8px 10px;text-align:left;color:#7a8494;border-bottom:1px solid #1e2433;font-weight:500}
+.sens-table td{padding:8px 10px;border-bottom:1px solid #111825;vertical-align:middle}
+.sens-table tr:last-child td{border-bottom:none}
+
+/* ─ LED cards ─ */
+.led-card{background:#0d1117;border:1px solid #1e2433;border-radius:8px;padding:14px}
+.led-card.disabled{opacity:.5}
+.led-num{font-weight:700;color:#a78bfa;margin-bottom:10px;font-size:.95rem}
+.led-dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.react-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:8px 0}
+.react-grid label{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:.82rem;color:#aaa}
+
+/* ─ Form elements ─ */
+.form-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.form-row label{color:#7a8494;font-size:.85rem;min-width:160px;flex-shrink:0}
+.inp{background:#111825;border:1px solid #2a3040;border-radius:5px;color:#e2e8f0;
+     padding:7px 10px;font-size:.88rem;width:100%}
+.inp:focus{outline:none;border-color:#7c3aed}
+.inp-sm{background:#111825;border:1px solid #2a3040;border-radius:5px;color:#e2e8f0;
+        padding:5px 8px;font-size:.82rem}
+.inp-sm:focus{outline:none;border-color:#7c3aed}
+
+/* ─ Toggles ─ */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;
+            padding:8px 0;border-bottom:1px solid #111825}
+.toggle-row:last-of-type{border-bottom:none}
+.toggle-row label{color:#cdd5e0;font-size:.9rem}
+.toggle{appearance:none;width:38px;height:20px;background:#2a3040;border-radius:10px;
+        cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle:checked{background:#7c3aed}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;
+               border-radius:50%;background:#fff;transition:transform .2s}
+.toggle:checked::after{transform:translateX(18px)}
+
+/* ─ DND days ─ */
+.day-row{display:flex;gap:12px;flex-wrap:wrap}
+.day-row label{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:.88rem}
+
+/* ─ Buttons ─ */
+.btn-primary{background:#7c3aed;border:none;border-radius:6px;color:#fff;
+             padding:8px 18px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-primary:hover{background:#6d28d9}
+.btn-sm{background:transparent;border:1px solid #3a4050;border-radius:5px;color:#aaa;
+        padding:6px 12px;font-size:.82rem;cursor:pointer;transition:border-color .15s,color .15s}
+.btn-sm:hover{border-color:#7c3aed;color:#a78bfa}
+.btn-test{background:#111825;border:1px solid #2a3040;border-radius:4px;color:#cdd5e0;
+          padding:5px 12px;font-size:.82rem;cursor:pointer;transition:background .15s}
+.btn-test:hover{background:#1e2433;border-color:#7c3aed}
+
+/* ─ Tests ─ */
+.test-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.test-grid{grid-template-columns:1fr}}
+.test-block{background:#111825;border-radius:6px;padding:12px}
+.test-block b{color:#a78bfa;font-size:.88rem}
+
+/* ─ Log viewer ─ */
+.log-viewer{background:#050810;border:1px solid #1e2433;border-radius:6px;
+            padding:12px;height:320px;overflow-y:auto;font-family:monospace;font-size:.8rem;line-height:1.5}
+.log-line{padding:1px 0}
+.log-line.ERROR{color:#f87171}
+.log-line.WARNING{color:#fbbf24}
+.log-line.INFO{color:#94a3b8}
+.log-line.DEBUG{color:#475569}
+
+/* ─ Self-test results ─ */
+.st-row{display:flex;justify-content:space-between;align-items:center;
+        padding:5px 0;border-bottom:1px solid #111825;font-size:.88rem}
+.st-ok{color:#4ade80}.st-warn{color:#fbbf24}.st-err{color:#f87171}.st-dis{color:#475569}
+
+/* ─ Category badges ─ */
+.badge-cat{display:inline-block;padding:1px 6px;border-radius:3px;font-size:.75rem;font-weight:700;margin-right:4px}
+.badge-cat.sec{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.badge-cat.root{background:rgba(251,146,60,.15);color:#fb923c;border:1px solid rgba(251,146,60,.3)}
+.badge-cat.agt{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.3)}
+.badge-cat.inf{background:rgba(250,204,21,.15);color:#facc15;border:1px solid rgba(250,204,21,.3)}
+.badge-cat.ok{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.3)}
+
+/* ─ Pin validation ─ */
+.pin-warn{border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:.88rem}
+.pin-warn.has-errors{background:rgba(239,68,68,.1);border-left:3px solid #f87171;color:#f87171}
+.pin-warn.has-warnings{background:rgba(251,191,36,.1);border-left:3px solid #fbbf24;color:#fbbf24}
+.pin-warn.no-issues{background:rgba(74,222,128,.1);border-left:3px solid #4ade80;color:#4ade80}

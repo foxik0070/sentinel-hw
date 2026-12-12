@@ -1,0 +1,123 @@
+# Sentinel HW - configuration
+# Set enabled: true/false for each component.
+# Adjust the pins if they differ from the default wiring.
+
+# ================================================================
+# Device identity
+# ================================================================
+device:
+  name: "Sentinel HW #1"
+
+# ================================================================
+# Web UI (port 5055)
+# ================================================================
+web_ui:
+  enabled: true
+  port: 5055
+  username: admin
+  password: CHANGE_ME
+
+# ================================================================
+# Connection to Sentinel chat_service
+# ================================================================
+sentinel_api:
+  enabled: true
+  url: "http://localhost:5050"      # Sentinel address
+  api_key: "CHANGE_ME"              # REST API key (read scope) for reading findings
+  hostname: ""                      # name from the registration in Sentinel (Satellites), e.g. sentinel-hw-livingroom
+  token: ""                         # token from the registration — heartbeat, so the device is not shown offline
+  interval: 30                      # seconds between polls
+  timeout: 10                       # HTTP request timeout
+
+# ================================================================
+# Hardware
+# ================================================================
+hardware:
+
+  display:
+    enabled: true
+    width: 320
+    height: 240
+    rotation: 0           # 0 / 90 / 180 / 270
+    eye_type: oval        # oval or round
+    sck_pin: 11           # GPIO11 / Pin 23  (SCL on the display)
+    mosi_pin: 10          # GPIO10 / Pin 19  (SDA on the display)
+    cs_pin: 8             # GPIO8  / Pin 24
+    reset_pin: 25         # GPIO25 / Pin 22
+    dc_pin: 24            # GPIO24 / Pin 18
+    backlight_pin: 22     # GPIO22 / Pin 15
+
+  leds:
+    enabled: true
+    pin: 18               # GPIO18 / Pin 12  – without TTS
+    # pin: 12             # GPIO12 / Pin 32  – with TTS (uncomment, comment out the line above)
+    count: 8
+    brightness: 0.3       # default brightness 0.0–1.0 (only when auto_brightness: false)
+    # Configuration of each LED separately.
+    # react_to: which states/categories activate this LED.
+    # link_to: number of another LED (0-7) whose behaviour to copy, or null.
+    individual:
+      0: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot, offline], link_to: null}
+      1: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot, offline], link_to: null}
+      2: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot, offline], link_to: null}
+      3: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot, offline], link_to: null}
+      4: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot, offline], link_to: null}
+      5: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot, offline], link_to: null}
+      6: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot, offline], link_to: null}
+      7: {enabled: true, react_to: [security, root, agent, infra, ok, idle, boot, offline], link_to: null}
+
+  buzzer:
+    enabled: true
+    pin: 13               # GPIO13 / Pin 33
+
+  motor:
+    enabled: true
+    pin: 26               # GPIO26 / Pin 37
+
+  touch:
+    enabled: true
+    pin: 16               # GPIO16 / Pin 36
+
+  radar:
+    enabled: true
+    pin: 27               # GPIO27 / Pin 13
+    presence_timeout: 60  # seconds without detection → IDLE mode
+
+  light_sensor:
+    enabled: true
+    i2c_bus: 1            # I2C bus (/dev/i2c-1)
+
+  tts:
+    enabled: false        # requires the MAX98357A module + speaker
+    engine: espeak        # espeak  or  piper
+    espeak_voice: cs      # cs = Czech, en = English
+    rate: 140             # words per minute
+    piper_model: /usr/share/piper/cs_CZ-jirka-medium.onnx
+
+# ================================================================
+# Fallback monitoring (when sentinel_api.enabled: false)
+# ================================================================
+monitoring:
+  interval: 30            # seconds between checks
+
+  targets: []
+  # Example:
+  # targets:
+  #   - name: "Server 1"
+  #     type: ping
+  #     host: "192.168.1.10"
+  #     timeout: 2
+  #
+  #   - name: "Web API"
+  #     type: http
+  #     url: "http://192.168.1.20/health"
+  #     timeout: 5
+
+# ================================================================
+# Behaviour
+# ================================================================
+behavior:
+  idle_dim: true           # dim the display/LEDs when nobody is present (requires radar)
+  auto_brightness: true    # adapt brightness to ambient light (requires light_sensor)
+  alert_on_critical: true  # buzzer + vibration on CRITICAL state (legacy monitoring)
+  announce_status: false   # TTS announcement on a new incident or state change

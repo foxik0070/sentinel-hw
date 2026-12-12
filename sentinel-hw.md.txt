@@ -1,0 +1,71 @@
+Sentinel – HW
+ 
+This document contains the complete hardware and software design of the physical Sentinel monitoring robot. The robot provides physical feedback on the state of the server cluster.
+
+Hardware bill of materials
+•	Microcomputer: 
+o	Raspberry Pi Zero 2 W
+o	MicroSD card
+o	5V/2.5A power supply
+•	Display: 
+o	Colour IPS display 2.0" 320x240 px, ST7789 controller, SPI interface (version with a broken-out CS pin)
+•	Light:  
+o	Smart RGB LED ring (8x WS2812B NeoPixel)
+•	Sound: 
+o	Passive buzzer module (KY-006)
+•	Haptics: 
+o	Vibration motor module
+•	Inputs:
+o	Capacitive touch sensor (TTP223)
+o	Microwave motion radar (RCWL-0516)
+o	I2C light intensity sensor (BH1750)
+Pin wiring (Pinout)
+All components are connected directly to the GPIO pins of the Raspberry Pi Zero 2 W.
+Power
+•	5V (Pin 2 / 4)
+o	LED ring (WS2812B)
+o	Radar (RCWL-0516)
+•	3.3V (Pin 1 / 17)
+o	Display (VCC)
+o	Touch sensor (TTP223)
+o	Light sensor (BH1750)
+o	Buzzer
+o	Motor
+•	GND (Pins 6, 9, 14, 20...)
+o	Common ground for all modules
+Data and control pins
+•	Display (SPI):
+o	SCL -> GPIO 11 (Pin 23)
+o	SDA -> GPIO 10 (Pin 19)
+o	CS  -> GPIO 8 (Pin 24)
+o	RES -> GPIO 25 (Pin 22)
+o	DC  -> GPIO 24 (Pin 18)
+o	BLK -> GPIO 22 (Pin 15)
+•	Light sensor (I2C):
+o	SDA -> GPIO 2 (Pin 3)
+o	SCL -> GPIO 3 (Pin 5)
+•	Actuators (Outputs):
+o	LED ring (DIN) -> GPIO 18 / PWM0 (Pin 12)
+o	Buzzer (SIG) -> GPIO 13 / PWM1 (Pin 33)
+•	Motor (SIG) -> GPIO 26 (Pin 37)
+o	Sensors (Inputs):
+o	Touch TTP223 (SIG) -> GPIO 16 (Pin 36)
+o	Radar RCWL (OUT) -> GPIO 27 (Pin 13)
+
+3D model design (Enclosure)
+The enclosure is designed as a vertical watchtower with these key elements:
+•	Display orientation
+Landscape (320x240), which allows drawing wide eyes.
+•	Crown (Top wall)
+ The TTP223 sensor is glued on the inside. The top wall must not be thicker than 3 mm so the capacitive sensor works through the plastic (reacts to stroking/tapping).
+•	Front panel:
+o	   Upper part
+Cut-out for the 2.0" display.
+o	   Middle part
+Small 3 mm hole for the BH1750 light sensor.
+o	   Lower part
+Horizontal slot printed from a 0.4 mm layer of white/transparent filament. It acts as a diffuser for the LED ring hidden behind it.
+•	Interior
+The RCWL-0516 radar can be placed anywhere inside; its waves pass through ordinary PETG filament.
+•	Cooling
+The back wall must have ribbing to dissipate heat from the RPi.
