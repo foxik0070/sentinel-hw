@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel HW</title>
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;
+       display:flex;justify-content:center;align-items:center;min-height:100vh}
+  .box{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+       padding:40px;width:340px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+  h2{color:var(--accent);margin-bottom:28px;text-align:center;font-size:1.3rem;letter-spacing:.05em}
+  .logo{text-align:center;font-size:2.2rem;margin-bottom:8px}
+  input{width:100%;padding:11px 14px;margin-bottom:14px;background:var(--input-bg);
+        border:1px solid var(--border-2);border-radius:6px;color:var(--text);font-size:.95rem}
+  input:focus{outline:none;border-color:var(--accent)}
+  button{width:100%;padding:12px;background:var(--accent);border:none;border-radius:6px;
+         color:var(--on-accent);font-size:1rem;font-weight:600;cursor:pointer;transition:background .15s}
+  button:hover{background:var(--accent-2)}
+  .err{color:var(--err);font-size:.88rem;margin-bottom:12px;
+       background:rgba(239,68,68,.1);padding:8px 12px;border-radius:4px;
+       border-left:3px solid var(--err)}
+  .ver{text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">⚡</div>
+  <h2>Sentinel HW</h2>
+  {% if error %}<div class="err" data-i18n="{{ error_key }}">{{ error }}</div>{% endif %}
+  <form method="POST" autocomplete="on">
+    <input type="text"     name="username" placeholder="Uživatel" data-i18n-placeholder="login_user" autocomplete="username" autofocus>
+    <input type="password" name="password" placeholder="Heslo" data-i18n-placeholder="login_pw" autocomplete="current-password">
+    <button type="submit" data-i18n="login_submit">Přihlásit se</button>
+  </form>
+  <div class="ver">v{{ version }}</div>
+</div>
+<script src="/static/i18n.js"></script>
+<script>applyI18n();</script>
+</body>
+</html>

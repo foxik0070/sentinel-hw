@@ -1,0 +1,8 @@
+RPi.GPIO>=0.7.0
+rpi-ws281x>=4.3.0
+st7789>=0.0.4
+Pillow>=9.0.0
+smbus2>=0.4.0
+PyYAML>=6.0
+requests>=2.28.0
+Flask>=3.0.0
