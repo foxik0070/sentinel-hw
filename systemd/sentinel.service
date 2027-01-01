@@ -1,0 +1,40 @@
+[Unit]
+Description=Sentinel HW Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# The application says when it is ready and that its main loop runs; a hung one is restarted.
+Type=notify
+NotifyAccess=main
+WatchdogSec=60
+TimeoutStartSec=120
+User=pi
+WorkingDirectory=/home/pi/sentinel-hw
+ExecStart=/home/pi/sentinel-hw/venv/bin/python /home/pi/sentinel-hw/sentinel.py
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# The service needs its own directory (config.yaml), the network and the GPIO, SPI, I2C and sound devices.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pi/sentinel-hw
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+DevicePolicy=closed
+DeviceAllow=/dev/gpiomem rw
+DeviceAllow=char-gpiochip rw
+DeviceAllow=char-spi rw
+DeviceAllow=char-i2c rw
+DeviceAllow=char-alsa rw
+
+[Install]
+WantedBy=multi-user.target
